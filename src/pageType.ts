@@ -22,8 +22,10 @@ export interface FolderPageOptions {
   prefixFolders?: boolean;
 }
 
+// `tags/` belongs to tag-page: a note at `tags/<tag>/index.md` holds the text of that tag's page,
+// so tag-page renders it (with the tag's listing), not this plugin (with a folder listing)
 const folderMatcher: PageMatcher = ({ slug }) => {
-  return slug.endsWith("/index");
+  return slug.endsWith("/index") && slug !== "tags/index" && !slug.startsWith("tags/");
 };
 
 function getFolders(slug: string): string[] {
@@ -72,7 +74,9 @@ export const FolderPage: QuartzPageTypePlugin<FolderPageOptions> = (opts) => {
         // folders come from file paths: a note with a permalink still belongs to its folder
         const rel = (file as { relativePath?: string } | undefined)?.relativePath;
         const position = rel ? slugifyFilePath(rel as never) : slug;
-        const fileFolders = getFolders(position).filter((f) => f !== "." && f !== "tags");
+        const fileFolders = getFolders(position).filter(
+          (f) => f !== "." && f !== "tags" && !f.startsWith("tags/"),
+        );
         for (const f of fileFolders) {
           folders.add(f);
         }

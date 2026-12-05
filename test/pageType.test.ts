@@ -42,7 +42,34 @@ describe("FolderPage.generate", () => {
     expect(await generatedSlugs([], virtual)).toEqual([]);
   });
 
+  it("makes no folder pages under tags/ for notes stored there", async () => {
+    const content = [
+      page("notes/sub/a", "notes/sub/a.md"),
+      page("tags/plugin/b", "tags/plugin/b.md"),
+    ];
+    expect(await generatedSlugs(content)).toEqual(["notes/index", "notes/sub/index"]);
+  });
+
   it("works without ctx.virtualPages", async () => {
     expect(await generatedSlugs([page("a/b", "a/b.md")], undefined)).toEqual(["a/index"]);
+  });
+});
+
+describe("FolderPage.match", () => {
+  const match = (slug: string) => FolderPage().match({ slug, fileData: {}, cfg: {} } as never);
+
+  it("matches folder index pages", () => {
+    expect(match("notes/index")).toBe(true);
+    expect(match("notes/sub/index")).toBe(true);
+  });
+
+  it("leaves pages under tags/ to tag-page, index notes included", () => {
+    expect(match("tags/index")).toBe(false);
+    expect(match("tags/solo/index")).toBe(false);
+    expect(match("tags/plugin/b/index")).toBe(false);
+  });
+
+  it("doesn't match other pages", () => {
+    expect(match("notes/page")).toBe(false);
   });
 });
