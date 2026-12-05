@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.6
+
+### Patch Changes
+
+- 63c4ab5: Notes stored under a subfolder of `tags/` (`tags/plugin/b.md`) no longer get folder pages like `tags/plugin/index`, which sat next to tag-page's `tags/plugin`. `tags/` belongs to tag-page; virtual tag pages were already skipped. A note at `tags/<tag>/index.md` is now rendered by tag-page, with the tag's listing, instead of as a folder page.
+
 ## 1.1.5
 
 ### Patch Changes
