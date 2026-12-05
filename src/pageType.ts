@@ -22,8 +22,10 @@ export interface FolderPageOptions {
   prefixFolders?: boolean;
 }
 
+// `tags/` belongs to tag-page: a note at `tags/<tag>/index.md` holds the text of that tag's page,
+// so tag-page renders it (with the tag's listing), not this plugin (with a folder listing)
 const folderMatcher: PageMatcher = ({ slug }) => {
-  return slug.endsWith("/index");
+  return slug.endsWith("/index") && slug !== "tags/index" && !slug.startsWith("tags/");
 };
 
 function getFolders(slug: string): string[] {
